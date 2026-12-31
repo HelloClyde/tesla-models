@@ -1,0 +1,42 @@
+{
+  "schema": "tesla-tpkg/v2",
+  "app_id": "clyde.models",
+  "name": "车辆模型管理器",
+  "launcher_title_ascii": "Model Garage",
+  "summary": "查看引擎与车模兼容性，预览、切换及恢复原厂自车模型。",
+  "category": "tools",
+  "type": "webapp",
+  "surfaces": [
+    "dock"
+  ],
+  "version": "0.1.0",
+  "glyph": "MG",
+  "color": "linear-gradient(180deg,#3986fa,#194fc8)",
+  "permission_level": "L4",
+  "permissions": [
+    "host.root_exec",
+    "vehicle.dv_read"
+  ],
+  "runtime": {
+    "allow_in_drive": false,
+    "network_mode": "offline",
+    "allowed_domains": [],
+    "cgroup_memory_mb": 384
+  },
+  "compatibility": {
+    "platforms": [
+      "infoz"
+    ],
+    "fw_min": "2026.26.200.11",
+    "fw_max": "2026.26.200.11",
+    "min_chromium": 110,
+    "vehicles": [
+      "y"
+    ],
+    "orientations": [
+      "landscape",
+      "portrait"
+    ]
+  },
+  "changelog": "本地车模库、引擎检测、原厂恢复。"
+}

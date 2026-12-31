@@ -1,0 +1,13 @@
+**/bin/
+/dist/
+*.key
+*.pem
+*.log
+.env*
+node_modules/
+__pycache__/
+*.mp4
+*.a
+mgba-*/
+*.tar.gz
+*-service

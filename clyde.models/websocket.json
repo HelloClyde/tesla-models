@@ -1,0 +1,7 @@
+{
+  "allowed": [
+    "AppFinishedLoading",
+    "DayModeChanged",
+    "VehicleShiftStateChanged"
+  ]
+}

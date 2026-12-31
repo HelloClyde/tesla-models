@@ -1,0 +1,34 @@
+{
+  "clyde.models": {
+    "title": "Model Garage",
+    "url": "http://127.0.0.1:49508/",
+    "platforms": [
+      "infoz"
+    ],
+    "useBrowserDeepLink": false,
+    "allowedUrls": [
+      "^http[s]*://localhost:49508/.*",
+      "^http[s]*://127\\.0\\.0\\.1:49508/.*",
+      "^http[s]*://localhost:29941/.*",
+      "^http[s]*://127\\.0\\.0\\.1:29941/.*",
+      "^http://127\\.0\\.0\\.1:49509/api/v2/bridge/.*"
+    ],
+    "showLoading": false,
+    "iconImage": "./icon.png",
+    "buttonImage": "",
+    "showInLauncher": true,
+    "appIconIsVisibleExpression": "{true}",
+    "allowInDrive": false,
+    "canMaximizeAppWindow": true,
+    "showAppWindowTopBar": true,
+    "appWindowDefaultOpensToMaximized": false,
+    "appWindowDefaultOpensToWindowed": true,
+    "isBackgroundMainlyDark": true,
+    "appWindowBackgroundColorDefinition": "#0b101b #0b101b #0b101b",
+    "verticalOffsetForTopAppWindowBar": 60,
+    "allowedWithBaseConnectivity": true,
+    "zoom": {
+      "default": 0.0
+    }
+  }
+}
