@@ -95,10 +95,8 @@ func _install():
     jet = kind == "su27"
     if jet and plumes.size() != 2:
         return
-    # Fit wings and tracks into the original car's width. Leave native markers and
-    # collision shapes exactly where they are. Do not change the camera.
-    rig.scale = Vector3.ONE * (0.39 if jet else 0.62)
-    rig.translation = Vector3(-0.013,0.002,0) if jet else Vector3(-0.18,0.002,0)
+    if not _fit_to_car(host):
+        return
     if not jet:
         _batch_tracks()
     _paint_layers(rig,body.layers)
@@ -113,7 +111,37 @@ func _install():
     installed = true
     rig.visible = true
     set_process(true)
-    print("ClydeY ready ",kind)
+    print("ClydeY ready ",kind," finish=bounded-v1 scale=",rig.scale.x)
+
+# Work in the factory root's local space, where +X is forward. Uniform scale
+# keeps the wing sweep, wheel diameters and moving pivots in proportion.
+func _fit_to_car(host):
+    if not rig.has_meta("finish") or rig.get_meta("finish") != "bounded-v1" or not rig.has_meta("park_bounds"):
+        return false
+    var source = rig.get_meta("park_bounds")
+    if typeof(source) != TYPE_AABB or source.size.x < 5.0 or source.size.x > 8.0:
+        return false
+    # Ignore any transient camera presentation/scale on the root itself.
+    var pose = body.transform
+    if body.get_parent() != host:
+        if body.get_parent().get_parent() != host or not body.get_parent() is Spatial:
+            return false
+        pose = body.get_parent().transform * pose
+    var target = pose.xform(body.get_aabb())
+    if target.size.x < 4.60 or target.size.x > 4.90:
+        return false
+    var ground = host.get_node_or_null("Floor")
+    if not ground is MeshInstance:
+        return false
+    var level = ground.transform.xform(ground.get_aabb()).end.y
+    if abs(level) > 0.06:
+        return false
+    var factor = target.size.x / source.size.x
+    var from = source.position + 0.5 * source.size
+    var to = target.position + 0.5 * target.size
+    rig.scale = Vector3.ONE * factor
+    rig.translation = Vector3(to.x - from.x * factor, level + 0.001 - source.position.y * factor, to.z - from.z * factor)
+    return true
 
 func _paint_layers(part,layer):
     if part is GeometryInstance:

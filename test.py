@@ -23,7 +23,11 @@ timeout(){
  basename "$4" >running
  if [ -f model ] && is_y "$(cat model)" && [ ! -e silent ]; then
    if [ -e rotate ]; then mv "$godlog" "$godlog.old"; fi
-   echo "ClydeY ready $(cat model)" >> "$godlog"
+   if [ -e outdated ]; then
+     echo "ClydeY ready $(cat model)" >> "$godlog"
+   else
+     echo "ClydeY ready $(cat model) finish=bounded-v1" >> "$godlog"
+   fi
  fi
  if [ -L "$pak" ] && [ ! -f bad ]; then echo 'Spawned Ego Model: BP_Poppyseed_C' >> "$log";else echo 'Spawned Ego Model: BP_Bayberry_C' >> "$log";fi;;
  *) return 1;;
@@ -41,7 +45,7 @@ hash(){ case "$1" in "$god"|"$pak"|"$dir/$chunk") return 0;; *) local line; line
   f=root/k;f.parent.mkdir(exist_ok=True,parents=True);f.write_text(v)
  fixtures=['Ego/Y/Model_Y_High.tscn','Ego/Y_High/ModelY_High.tscn','Ego/Wheels/Wheel_Gemini.tscn']
  real=all((Path('original')/p).is_file() for p in fixtures)
- (root/'godlog').write_text("ClydeY ready su27\n")
+ (root/'godlog').write_text("ClydeY ready su27 finish=bounded-v1\n")
  with zipfile.ZipFile(root/'base.zip','w') as z:
   z.writestr('Ego/Bayberry/Bayberry.tscn','body');z.writestr('keep','untouched')
   if real:
@@ -69,6 +73,9 @@ hash(){ case "$1" in "$god"|"$pak"|"$dir/$chunk") return 0;; *) local line; line
   (root/'silent').touch()
   check('su27','NOT_LOADED')
   (root/'silent').unlink()
+  (root/'outdated').touch()
+  check('su27','NOT_LOADED')
+  (root/'outdated').unlink()
   (root/'godlog').rename(root/'backup.log')
   check('bastion','NO_LOG')
   (root/'backup.log').rename(root/'godlog')

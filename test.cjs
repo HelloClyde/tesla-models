@@ -55,6 +55,7 @@ const html=require('node:url').pathToFileURL(path.join(app,'http/index.html')).h
   await p.click('#switch');await p.click('#cancel')
   await p.click('#Godot');await p.click('#apply')
   assert.match(await p.textContent('#explain'),/车牌/)
+  assert.match(await p.textContent('#explain'),/原车长度/)
   await p.click('#cancel')
   assert.deepEqual(await sent(),[])
   for(const i of [0,1]){

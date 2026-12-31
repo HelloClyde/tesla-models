@@ -7,6 +7,15 @@ const PATH = "res://Ego/ClydeY/"
 func _ready():
     call_deferred("_install")
 
+func _finished(mesh):
+    if not mesh is Mesh or mesh.get_surface_count() == 0:
+        return false
+    for i in range(mesh.get_surface_count()):
+        var m = mesh.surface_get_material(i)
+        if not m is ShaderMaterial or not m.shader or not m.resource_name.begins_with("Finish_"):
+            return false
+    return true
+
 func _install():
     if not is_inside_tree() or not PARTS.has(kind):
         return
@@ -19,7 +28,7 @@ func _install():
         return
     var detail = load(PATH + PARTS[kind])
     var rear = load(PATH + "Kit1Wing.mesh") if kind == "gt" else null
-    if not detail is Mesh or (kind == "gt" and not rear is Mesh):
+    if not _finished(detail) or (kind == "gt" and not _finished(rear)):
         return
     var kit = MeshInstance.new()
     kit.name = "Details"
@@ -33,4 +42,4 @@ func _install():
         wing.layers = body.layers
         wing.translation = Vector3(1.29,-1.48,0)
         trunk.add_child(wing)
-    print("ClydeY ready ", kind)
+    print("ClydeY ready ", kind, " finish=bounded-v1")

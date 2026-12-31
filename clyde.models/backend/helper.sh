@@ -127,11 +127,11 @@ prepare(){
    [ "$old" = Godot ] || return 1
    local sum profile=arc
    case "$1" in
-    su27) sum=ffe6565ba05046e97bdc233960fc596934e66370d10650178fe6a348aa393954;;
-    bastion) sum=12bbe85d6f15dba122b0b8b38d9f6b6dfc5da6a0812f5db38401dc78f372570b;;
-    gt) sum=b98d3d9c817da7dd6c1b35bcd8ec1f619a063fc8cfc9551b91b9b51cd9bb83e0;;
-    touring) sum=f49711f194017ba9d5d5183ecfa7fe6837a1f6bcc69b0674d16ea8f5ba8a815d;;
-    trail) sum=fa117a43004f57c675aabfaa69394564242c330673ee2adddabf740cf9df261d;;
+    su27) sum=04a16bf8e5af2a3d0bea7b99b324afa2cefe6f6b29efda2a2920062fadce62fc;;
+    bastion) sum=7532295774e97f7dd2f2c2e5ed29d24fac53b794860260aa2b74ddfca091b0b4;;
+    gt) sum=bfe6c255c68e62648b146a330fb7d672d24602fb9681781dcbd5712590db65de;;
+    touring) sum=82f52306fb9998024b8bced6f671526cf5e296ec566778e885be114ea0b635c3;;
+    trail) sum=42e39ad3ed7c33ab3086f5d79d83b6c0aca0ea7060b923247fb41b86e4282038;;
     arcyv12) sum=d00aa713d50ab099cff7868289ee2f88e2511f87a7841f9841c2c0158bcfcefd;;
     arcys1) sum=3ae9385577ae6332d1eb7391ec731abaa87431f558bc532b9a6ce4226e9bc8cf;;
     arcyrs4) sum=7e5efabad79fd819831648e43e1efb4d39f488d245e04395ab54a62b2f6791c9;;
@@ -158,7 +158,7 @@ verify_body(){
  fi
  is_y "$cmd" || return 0
  local i next mark
- mark="ClydeY ready $cmd"
+ mark="ClydeY ready $cmd finish=bounded-v1"
  for ((i=0;i<8;i++)); do
     next=$(stat -c %i "$godlog" 2>/dev/null) || next=missing
     if [ "$next" != missing ]; then

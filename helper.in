@@ -144,7 +144,7 @@ verify_body(){
  fi
  is_y "$cmd" || return 0
  local i next mark
- mark="ClydeY ready $cmd"
+ mark="ClydeY ready $cmd finish=bounded-v1"
  for ((i=0;i<8;i++)); do
     next=$(stat -c %i "$godlog" 2>/dev/null) || next=missing
     if [ "$next" != missing ]; then

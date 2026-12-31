@@ -34,7 +34,7 @@ def build(reimport=False):
                         assert b.startswith(b'extends Spatial')
                     else:
                         file_in_studio=('app-' if name_in_zip.endswith('.scn') else '')+name_in_zip
-                        b=existing[name_in_zip] if existing else (Path('studio')/file_in_studio).read_bytes()
+                        b=existing[name_in_zip] if existing else (Path('studio/finish')/file_in_studio).read_bytes()
                         assert b[:4]==b'RSRC' and len(b)<48*1024*1024
                     f=zipfile.ZipInfo(prefix+name_in_zip,(2026,12,31,0,0,0))
                     f.create_system=3

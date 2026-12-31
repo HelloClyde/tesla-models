@@ -170,7 +170,7 @@ function ask(action,title,detail){
   $('explain').textContent=detail+' 请保持驻车，等待画面恢复并核对车身、车轮和周围目标显示。'
   $('prompt').showModal()
 }
-$('apply').onclick=()=>ask(model.id,'应用 '+model.name+'？','这会临时替换自车外观并重载行车可视化，期间画面可能短暂消失。'+(model.appearance==='fixed'?'本款固定涂装，不显示原车车牌。':''))
+$('apply').onclick=()=>ask(model.id,'应用 '+model.name+'？','这会临时替换自车外观并重载行车可视化，期间画面可能短暂消失。'+(model.appearance==='fixed'?'本款固定涂装，不显示车牌。模型按原车长度等比缩放，外形宽于原车，请勿据此判断车距。':''))
 $('restore').onclick=()=>ask('restore','恢复原厂模型？','移除本应用的临时模型并重载当前引擎。不会更改引擎选择。')
 $('switch').onclick=()=>{
   if(state.msg==='CHECK')return ask('rescue','恢复之前的引擎？','尝试重新启动上一次操作前的引擎。')

@@ -1,10 +1,16 @@
-# 车模库 0.2.0
+# 车模库 0.2.1
 
-适用于 INFOZ Model Y 2026.26.200.11 的 PlaidBox L4 实验应用。应用离线运行。安装、打开图库、查看图片及 3D 预览都不会切换引擎或应用车模。尚未实车验证。
+适用于 INFOZ Model Y 2026.26.200.11 的 PlaidBox L4 实验应用。应用离线运行。安装、打开图库、查看图片及 3D 预览都不会切换引擎或应用车模。0.2.1 已在本地复测，待实车确认。
+
+## 0.2.1 更新
+
+修复系统主界面苏-27 过亮、偏小的问题。机身、坦克和三套改装的自制部件使用独立材质，限制强光下的高光亮度。保留座舱透明度、机身编号、履带顶点色、灯光和尾焰。应用内 3D 预览和原厂场景的灯光、摄像机、标记均未改动。
+
+飞机和坦克在收起状态下按原车前后端点等比缩放，长度约 4.75 米。翼展和履带外侧宽于原车，不能用模型轮廓判断车距。升级不会替换正在显示的旧版模型。请在 P 挡先恢复原厂，完成更新后再应用新款。
 
 ## 使用
 
-1. 在 PlaidBox 刷新 HelloClyde Apps，选择「车模库」0.2.0。已有旧版临时模型时先恢复原厂。若旧版无法恢复，可先升级同一应用，再用「恢复原厂模型」。不要在挂载未解除时卸载。
+1. 在 PlaidBox 刷新 HelloClyde Apps，选择「车模库」0.2.1。已有旧版临时模型时先恢复原厂。若旧版无法恢复，可先升级同一应用，再用「恢复原厂模型」。不要在挂载未解除时卸载。
 2. 挂 P 挡，确认底部显示的实际运行引擎。在「Model Y」中选款。苏-27、堡垒可点「3D 预览」手动开舱、开灯、刹车或播放演示。预览为本地模拟动画。无法使用 WebGL 时可查看三个角度的图片。
 3. 五款新模型使用 Godot。若当前为 Unreal，请单独切回 Godot 并检查原厂画面。引擎设置可能跨重启保留。仅切换图库不改变运行引擎。
 4. 选择「应用模型」再确认。服务可能短暂中断。保持驻车，确认车模、车轮或履带、门盖、灯光、周围目标和其他显示正常。新模型需在本次启动日志中确认加载，缺少确认则自动尝试恢复。日志不能替代目视检查。
@@ -32,9 +38,14 @@
 bash build.sh
 go test merge.go merge_test.go
 python3 test.py
+python3 test_render.py /path/to/godot3 GLES2
 python3 "$PLAIDBOX_SDK/sdk.py" pack clyde.models -o dist --sign-key "$PLAIDBOX_KEY"
 ```
 
 在已配置 Edge 和 playwright-core 的 Windows 开发环境运行 `node test.cjs`。模拟测试覆盖兼容性、确认框、应用与恢复、引擎切换、回退、旧日志和异常包。未提供本地原车场景时，模拟脚本验证新车模对不匹配原厂资源的拒绝逻辑。另有本地测试使用两份原车场景和模拟车辆接口，在 Godot 3.2 和 3.6.1 中检查新模型的加载与联动。原车场景与私人数据不随新模型发布。
+
+`test_render.py` 使用有图形渲染能力的 Godot 3 桌面程序，直接加载包内资源，在无外部光照和高亮环境下检查颜色、编号、尺寸、接地点和改装材质。无需原车数据。切换到 GLES3 可复测另一条渲染路径。
+
+仓库中的 ZIP 已含编好的材质。仅从原始制作工程重新导入时，在工作室目录中用 Godot 3.6.1 的 GLES3 模式依次运行 `models-src/optimize.gd` 和 `models-src/finish.gd`，再回到仓库运行 `python3 custom_models.py --import` 和 `bash build.sh`。顶点测量在导出阶段完成，车机只读原车包围盒和预存尺寸。
 
 `generate.py` 同步模型脚本、白名单和哈希。`prepare.py` 仅用于重建 ARC 素材，需要原始 arc.tgz。资源来源包括 [ARC10](https://github.com/981773252/tesla-usb-root-mark-panel/releases/tag/v1.0.9) 和 [Roadster Mod](https://github.com/bzmaii/roadster-mod)。离线预览使用 Three.js，许可见 clyde.models/http/THREE-LICENSE.txt。项目与 Tesla 无隶属关系。
