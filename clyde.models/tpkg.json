@@ -1,15 +1,15 @@
 {
   "schema": "tesla-tpkg/v2",
   "app_id": "clyde.models",
-  "name": "车辆模型管理器",
-  "launcher_title_ascii": "Model Garage",
+  "name": "车模库",
+  "launcher_title_ascii": "Garage",
   "summary": "查看引擎与车模兼容性，预览、切换及恢复原厂自车模型。",
   "category": "tools",
   "type": "webapp",
   "surfaces": [
     "dock"
   ],
-  "version": "0.1.0",
+  "version": "0.1.1",
   "glyph": "MG",
   "color": "linear-gradient(180deg,#3986fa,#194fc8)",
   "permission_level": "L4",
@@ -38,5 +38,5 @@
       "portrait"
     ]
   },
-  "changelog": "本地车模库、引擎检测、原厂恢复。"
+  "changelog": "更名为「车模库」，缩短启动器名称。"
 }

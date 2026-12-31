@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>车辆模型管理器</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>车模库</title>
 <style>
 *{box-sizing:border-box;user-select:none;touch-action:manipulation}
 body{margin:0;background:#101319;color:#f5f7fa;font:clamp(14px,1.52vw,21px)/1.45 system-ui,sans-serif;padding:2.2vw 3vw;--soft:#aab5c6}
@@ -23,7 +23,7 @@ article .line{padding:1.1em 1.35em;min-height:6.5em}footer{margin-top:2vh;backgr
 #note{margin:1em 0;font-size:.92em;min-height:1.55em}#park{color:#9fbfff;font-size:.88em}dialog{width:min(490px,88vw);padding:2em;border:1px solid #475165;background:#1c232e;color:white;border-radius:22px}dialog::backdrop{background:#030711bb}dialog p{margin:1.4em 0}dialog button{flex:1}
 @media(max-width:720px){header,.line,footer{flex-wrap:wrap}main{display:flex;flex-direction:column}aside{height:auto;flex-direction:row}aside button{width:215px}figure{height:48vw}nav{gap:2px}nav button{padding:0 .65em}h2{font-size:1.5em}}
 </style>
-<header><div><div class="mark">MODEL GARAGE</div><h1>车辆模型管理器</h1></div><div class="row"><span id="park"></span><button id="refresh">刷新</button><button id="restore" disabled>恢复原厂模型</button></div></header>
+<header><div><div class="mark">GARAGE</div><h1>车模库</h1></div><div class="row"><span id="park"></span><button id="refresh">刷新</button><button id="restore" disabled>恢复原厂模型</button></div></header>
 <div class="line"><span id="current">正在检查车机…</span><small id="flag"></small></div>
 <nav><button id="Godot">Godot · 10</button><button id="Unreal">Unreal · 1</button><small>浏览不会切换引擎</small></nav>
 <main><article><figure><img id="hero"><div id="views"></div></figure><div class="line"><div><h2 id="title"></h2><p id="desc"></p></div><button class="primary" id="apply" disabled>应用模型</button></div></article><aside id="list"></aside></main>
