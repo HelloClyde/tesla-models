@@ -1,8 +1,16 @@
 from pathlib import Path
-import json,struct,zlib,math
+import json,struct,zlib,math,hashlib,re
+import custom_models
 a=Path('clyde.models')
-models=json.loads((a/'assets/catalog.json').read_bytes())
+models=custom_models.update()
+ids=[m['id'] for m in models]
+assert all(re.fullmatch('[a-z][a-z0-9]{1,16}',v) for v in ids)
+for m in models:
+ if 'hash' in m:
+  assert hashlib.sha256((a/'assets'/(m['id']+'.zip')).read_bytes()).hexdigest()==m['hash']
 s=Path('helper.in').read_text('utf8').replace('@HASHES@','\n'.join('    '+m['id']+') sum='+m['hash']+';;' for m in models if 'hash' in m))
+s=s.replace('@COMMANDS@','|'.join(ids)).replace('@Y_MODELS@','|'.join(custom_models.addons))
+assert not re.search(r'@[A-Z_]+@',s)
 (a/'backend/helper.sh').write_bytes(s.encode())
 # Vector-like isometric layered emblem drawn directly as PNG.
 def chunk(t,b):return struct.pack('>I',len(b))+t+b+struct.pack('>I',zlib.crc32(t+b))

@@ -1,5 +1,105 @@
 [
   {
+    "id": "su27",
+    "name": "苏-27 侧卫",
+    "desc": "双发战斗机 · 27",
+    "images": [
+      "su270.jpg",
+      "su271.jpg",
+      "su272.jpg"
+    ],
+    "views": [
+      "前侧",
+      "尾焰",
+      "挂载"
+    ],
+    "engine": "Godot",
+    "family": "y",
+    "preview3d": true,
+    "appearance": "fixed",
+    "hash": "ffe6565ba05046e97bdc233960fc596934e66370d10650178fe6a348aa393954"
+  },
+  {
+    "id": "bastion",
+    "name": "堡垒 317",
+    "desc": "履带坦克 · 317",
+    "images": [
+      "bastion0.jpg",
+      "bastion1.jpg",
+      "bastion2.jpg"
+    ],
+    "views": [
+      "前侧",
+      "开舱",
+      "履带"
+    ],
+    "engine": "Godot",
+    "family": "y",
+    "preview3d": true,
+    "appearance": "fixed",
+    "hash": "12bbe85d6f15dba122b0b8b38d9f6b6dfc5da6a0812f5db38401dc78f372570b"
+  },
+  {
+    "id": "gt",
+    "name": "赤焰 GT",
+    "desc": "运动套件 · 随动尾翼",
+    "images": [
+      "gt0.jpg",
+      "gt1.jpg",
+      "gt2.jpg"
+    ],
+    "views": [
+      "后侧",
+      "前侧",
+      "尾翼"
+    ],
+    "engine": "Godot",
+    "family": "y",
+    "preview3d": false,
+    "appearance": "factory",
+    "hash": "b98d3d9c817da7dd6c1b35bcd8ec1f619a063fc8cfc9551b91b9b51cd9bb83e0"
+  },
+  {
+    "id": "touring",
+    "name": "冰川 Touring",
+    "desc": "旅行套件 · 行李架",
+    "images": [
+      "touring0.jpg",
+      "touring1.jpg",
+      "touring2.jpg"
+    ],
+    "views": [
+      "前侧",
+      "后侧",
+      "开门"
+    ],
+    "engine": "Godot",
+    "family": "y",
+    "preview3d": false,
+    "appearance": "factory",
+    "hash": "f49711f194017ba9d5d5183ecfa7fe6837a1f6bcc69b0674d16ea8f5ba8a815d"
+  },
+  {
+    "id": "trail",
+    "name": "荒野 Trail",
+    "desc": "越野套件 · 车顶装备",
+    "images": [
+      "trail0.jpg",
+      "trail1.jpg",
+      "trail2.jpg"
+    ],
+    "views": [
+      "前侧",
+      "后侧",
+      "开门"
+    ],
+    "engine": "Godot",
+    "family": "y",
+    "preview3d": false,
+    "appearance": "factory",
+    "hash": "fa117a43004f57c675aabfaa69394564242c330673ee2adddabf740cf9df261d"
+  },
+  {
     "id": "roadster",
     "name": "Roadster",
     "desc": "2020 · 电动跑车",

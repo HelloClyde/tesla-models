@@ -5,6 +5,7 @@ umask 022
 app=/opt/games/usr/appstore/webapps/clyde.models
 work=/run/clyde-models
 god=/usr/tesla/UI/assets/ap_visualization.zip
+godlog=/var/log/apviz/current
 ue=/opt/unreal-apviz/UnrealApViz/Content
 pak=$ue/TeslaPaks/PoppyseedEgo.pak
 dir=$ue/Paks
@@ -15,7 +16,26 @@ flag=FEATURE_enableUnrealApViz
 mkdir -p "$work" || exit 1
 cd "$work" || exit 1
 dv(){ timeout 3 lv "$1" 2>/dev/null | tr -d '"\r\n'; }
-park(){ [ "$(dv VAPI_shiftState)" = P ]; }
+park_state(){
+ local gear
+ gear=$(dv VAPI_shiftState)
+ case "$gear" in
+ P) echo explicit;;
+ '<invalid>')
+   if [ "$(dv VAPI_parkBrakeApplied)" = true ] &&
+      [ "$(dv VAPI_driveRailOn)" = false ] &&
+      [ "$(dv VAPI_parkBrakeSpinner)" = false ] &&
+      [ "$(dv DAS_dualParkBrakeFailureRequiresDriverAssistance)" = false ] &&
+      [ "$(dv VAPI_vehicleSpeed)" = '<invalid>' ] &&
+      [ "$(timeout 3 /usr/local/bin/car-is-parked)" = parked ] &&
+      [ "$(dv VAPI_shiftState)" = '<invalid>' ]; then echo parked; else echo unknown; fi;;
+ *) echo unknown;;
+ esac
+}
+park(){ [ "$(park_state)" = explicit ]; }
+can_restore(){ case "$(park_state)" in explicit|parked) return 0;; *) return 1;; esac; }
+gemini(){ grep 'set_wheel_type_by_gtw_name:' "$godlog" 2>/dev/null | tail -1 | grep -q GEMINI_19_SQUARE; }
+is_y(){ case "$1" in su27|bastion|gt|touring|trail) return 0;; *) return 1;; esac; }
 run(){ sv status "/service/$1" 2>/dev/null | grep -q '^run:'; }
 engine(){
  if run unreal-apviz; then run apviz && echo unknown || echo Unreal
@@ -60,14 +80,22 @@ unhook(){
  for pair in "$dir:paks" "$pak:roadster.pak" "$god:selected.zip"; do
   point=${pair%:*};src=${pair#*:}
   if mounted "$point"; then
-   own "$point" "$work/$src" && umount "$point" || return 1
+   own "$point" "$work/$src" || return 1
+   if ! umount "$point"; then
+     [ "$point" = "$god" ] && mounted "$point" && own "$point" "$work/$src" || return 1
+     umount -l "$point" || return 1
+   fi
+   if mounted "$point"; then return 1; fi
   fi
  done
  rm -f model selected.zip roadster.pak "paks/$patch" "paks/$chunk"
 }
 restore(){
  local e=$1
- unhook && reload "$e"
+ unhook && reload "$e" || return 1
+ if [ "$e" = Godot ]; then
+   hash "$god" c87b77f94d0cb5871e52e81ac01ff29b68f5fd1f41a77a7e33fe004ced9eabf0 || return 1
+ fi
 }
 say(){ printf '%s\n' "$1" >msg.new && mv -f msg.new msg; echo "$1" >&2; }
 fail(){ say "$1"; exit 1; }
@@ -97,8 +125,13 @@ prepare(){
    hash "paks/$patch" c99920f69161d9ed36ab81b7e1140da0b173aa689c6370b4342366ea4a31c111 && hash roadster.pak 719e0b6df255de675a522c76215f92534cf438e379a38277319950995e85f2f0 && chmod 644 roadster.pak paks/*.pak;;
   *)
    [ "$old" = Godot ] || return 1
-   local sum
+   local sum profile=arc
    case "$1" in
+    su27) sum=ffe6565ba05046e97bdc233960fc596934e66370d10650178fe6a348aa393954;;
+    bastion) sum=12bbe85d6f15dba122b0b8b38d9f6b6dfc5da6a0812f5db38401dc78f372570b;;
+    gt) sum=b98d3d9c817da7dd6c1b35bcd8ec1f619a063fc8cfc9551b91b9b51cd9bb83e0;;
+    touring) sum=f49711f194017ba9d5d5183ecfa7fe6837a1f6bcc69b0674d16ea8f5ba8a815d;;
+    trail) sum=fa117a43004f57c675aabfaa69394564242c330673ee2adddabf740cf9df261d;;
     arcyv12) sum=d00aa713d50ab099cff7868289ee2f88e2511f87a7841f9841c2c0158bcfcefd;;
     arcys1) sum=3ae9385577ae6332d1eb7391ec731abaa87431f558bc532b9a6ce4226e9bc8cf;;
     arcyrs4) sum=7e5efabad79fd819831648e43e1efb4d39f488d245e04395ab54a62b2f6791c9;;
@@ -114,24 +147,44 @@ prepare(){
    hash "$god" c87b77f94d0cb5871e52e81ac01ff29b68f5fd1f41a77a7e33fe004ced9eabf0 && hash "$app/assets/$1.zip" "$sum" || return 1
    cp "$app/bin/model-merge" merge && chmod 700 merge || return 1
    rm -f selected.zip
-   ./merge "$god" "$app/assets/$1.zip" selected.zip && chmod 644 selected.zip;;
+   if is_y "$1"; then profile="$1"; fi
+   ./merge "$god" "$app/assets/$1.zip" selected.zip "$profile" && chmod 644 selected.zip;;
  esac
 }
 verify_body(){
- [ "$old" != Unreal ] && return 0
- tail -c "+$((offset+1))" "$log" | grep 'Spawned Ego Model' | tail -1 | grep -qi Poppyseed
+ if [ "$old" = Unreal ]; then
+   tail -c "+$((offset+1))" "$log" | grep 'Spawned Ego Model' | tail -1 | grep -qi Poppyseed
+   return $?
+ fi
+ is_y "$cmd" || return 0
+ local i next mark
+ mark="ClydeY ready $cmd"
+ for ((i=0;i<8;i++)); do
+    next=$(stat -c %i "$godlog" 2>/dev/null) || next=missing
+    if [ "$next" != missing ]; then
+       if [ "$next" != "$logid" ] || [ "$(wc -c <"$godlog")" -lt "$offset" ]; then offset=0; fi
+       if tail -c "+$((offset+1))" "$godlog" | grep -Fq "$mark"; then
+         echo "confirmed $mark" >&2
+         return 0
+       fi
+    fi
+    sleep 1
+ done
+ echo "no fresh $mark in apviz output" >&2
+ return 1
 }
 job(){
  local cmd=$1 old current target
  old=$(engine); current=$(detect)
- park || fail PARK
  [ "$current" != foreign ] || fail FOREIGN
  if [ "$cmd" = restore ]; then
    [ "$current" != factory ] || fail FACTORY
    if [ "$old" = unknown ]; then old=$(cat prior 2>/dev/null); fi
+   can_restore && can_restore || fail PARK
    restore "$old" && say RESTORED || fail CHECK
    return
  fi
+ park || fail PARK
  [ "$current" = factory ] || fail RESTORE_FIRST
  if [ "$cmd" = rescue ]; then
     stock && [ -s prior ] || fail CHECK
@@ -149,18 +202,29 @@ job(){
     if engine_change "$cmd"; then say ENGINE_OK
     else engine_change "$old" && say ROLLBACK || fail CHECK; fi;;
   *)
+    if [ "$old" = Godot ] && ! is_y "$cmd" && gemini; then fail WHEELS; fi
+    local offset=0 logid="" fallback=ROLLBACK
+    echo "prepare profile=$cmd engine=$old" >&2
     say BUILDING
     prepare "$cmd" || fail RESOURCE
     [ "$(detect)" = factory ] && [ "$(engine)" = "$old" ] && park || fail PARK
     say APPLYING
-    printf '%s' "$cmd" >model || fail CHECK
     if [ "$old" = Unreal ]; then
-     local offset
      offset=$(wc -c <"$log") || fail RESOURCE
+     printf '%s' "$cmd" >model || fail CHECK
      bind "$work/roadster.pak" "$pak" && bind "$work/paks" "$dir"
-    else bind "$work/selected.zip" "$god"; fi
-    if [ $? -eq 0 ] && reload "$old" && verify_body; then say APPLIED
-    else restore "$old" && say ROLLBACK || fail CHECK; fi;;
+    else
+     if is_y "$cmd"; then
+       logid=$(stat -c %i "$godlog" 2>/dev/null) && offset=$(wc -c <"$godlog") || { rm -f selected.zip; fail NO_LOG; }
+     fi
+     printf '%s' "$cmd" >model || fail CHECK
+     bind "$work/selected.zip" "$god"
+    fi
+    if [ $? -eq 0 ] && reload "$old"; then
+      if verify_body && correct "$old" && [ "$(dv GUI_apVizAlive)" = true ]; then say APPLIED; return; fi
+      if is_y "$cmd"; then fallback=NOT_LOADED; fi
+    fi
+    restore "$old" && say "$fallback" || fail CHECK;;
  esac
 }
 if [ "${1:-}" = worker ] && [ "$#" = 2 ] && [ /proc/self/fd/9 -ef "$work/lock" ]; then
@@ -173,11 +237,12 @@ cmd=${1:-status}
 case "$cmd" in
  status)
    busy=false; if flock -n 9; then flock -u 9; else busy=true; fi
-   p=false;park && p=true
+   ps=$(park_state);p=false;[ "$ps" = explicit ] && p=true
+   blocked=false;gemini && blocked=true
    cfg=$(dv "$flag"); case "$cfg" in true|false) ;; *) cfg=null;; esac
    compatible=false;stock && compatible=true
-   printf '{"engine":"%s","flag":%s,"model":"%s","park":%s,"busy":%s,"compatible":%s,"msg":"%s"}\n' "$(engine)" "$cfg" "$(detect)" "$p" "$busy" "$compatible" "$(cat msg 2>/dev/null)";;
- rescue|restore|Godot|Unreal|roadster|arcyc8|arcydx6|arcyfx2|arcygt8|arcyn7|arcynx9|arcyr9|arcyrs4|arcys1|arcyv12)
+   printf '{"parking":"%s","blocked":%s,"engine":"%s","flag":%s,"model":"%s","park":%s,"busy":%s,"compatible":%s,"msg":"%s"}\n' "$ps" "$blocked" "$(engine)" "$cfg" "$(detect)" "$p" "$busy" "$compatible" "$(cat msg 2>/dev/null)";;
+ rescue|restore|Godot|Unreal|su27|bastion|gt|touring|trail|roadster|arcyv12|arcys1|arcyrs4|arcygt8|arcyn7|arcyr9|arcyc8|arcyfx2|arcynx9|arcydx6)
    flock -n 9 || { echo '{"error":"BUSY"}';exit 0; }
    say WAIT
    setsid /bin/bash "$app/backend/helper.sh" worker "$cmd" </dev/null >job.log 2>&1 6>&- 7>&- 8>&- 9>&9 &

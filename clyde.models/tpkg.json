@@ -3,13 +3,13 @@
   "app_id": "clyde.models",
   "name": "车模库",
   "launcher_title_ascii": "Garage",
-  "summary": "查看引擎与车模兼容性，预览、切换及恢复原厂自车模型。",
+  "summary": "预览苏-27、堡垒坦克和三套 Model Y 改装，管理 Godot 与 Unreal 车模。",
   "category": "tools",
   "type": "webapp",
   "surfaces": [
     "dock"
   ],
-  "version": "0.1.1",
+  "version": "0.2.0",
   "glyph": "MG",
   "color": "linear-gradient(180deg,#3986fa,#194fc8)",
   "permission_level": "L4",
@@ -38,5 +38,5 @@
       "portrait"
     ]
   },
-  "changelog": "更名为「车模库」，缩短启动器名称。"
+  "changelog": "新增 5 款 Godot 车模。苏-27 和堡垒支持 3D 动作预览，使用固定涂装并隐藏车牌。三款改装保留原车轮组和外观设置。新增加载确认和失败回退，修复资源占用导致恢复失败。仅限 P 挡操作，尚未实车验证。"
 }

@@ -1,32 +1,60 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>车模库</title>
-<style>
-*{box-sizing:border-box;user-select:none;touch-action:manipulation}
-body{margin:0;background:#101319;color:#f5f7fa;font:clamp(14px,1.52vw,21px)/1.45 system-ui,sans-serif;padding:2.2vw 3vw;--soft:#aab5c6}
-header,nav,.row,footer,.line{display:flex;align-items:center;gap:12px}
-header,footer,.line{justify-content:space-between}
-h1,h2,p{margin:0}h1{font-size:1.45em}h2{font-size:2em;font-weight:600;letter-spacing:.01em}
-small,p{color:var(--soft)}small{display:block;font-size:.85em}button{cursor:pointer;font:inherit;border:none;color:inherit;border-radius:13px;background:#282f3b;min-height:50px;padding:.65em 1.15em}button:disabled{opacity:.42;cursor:default}
-button:active:not(:disabled){transform:scale(.98)}.primary{background:#396ff3;color:white;font-weight:600}
-header{margin-bottom:2vh}.mark{font-size:.72em;color:#92b3ff;letter-spacing:.17em;font-weight:700}
-nav{border-top:1px solid #303743;padding:1.7vh 0}nav button{background:none;color:var(--soft);padding:0 1.2em;min-height:44px}nav .sel{color:white;background:#303949}
-main{display:grid;grid-template-columns:minmax(0,1fr) 32%;gap:1.6vw}
-article{background:#1b202a;border-radius:20px;overflow:hidden}
-figure{margin:0;position:relative;background:#555f6f;height:clamp(215px,41vh,46vw);overflow:hidden}
-figure img{width:100%;height:100%;object-fit:contain;display:block}
-#views{display:flex;position:absolute;bottom:10px;right:12px;gap:5px}
-#views button{background:#10151dac;border-radius:12px;min-height:42px;width:46px;padding:0}
-#views button.sel{background:white;color:#111}
-aside{overflow:auto;height:calc(clamp(215px,41vh,46vw) + 6.5em);display:flex;flex-direction:column;gap:9px;padding-right:4px}
-aside button{display:flex;align-items:center;gap:1em;text-align:left;background:#1c222c;padding:.45em;border:2px solid transparent;flex:none}
-aside img{width:40%;border-radius:8px}aside .sel{background:#192e50;border-color:#6494fa}aside b{font-size:1.05em}aside small{margin-top:.25em}
-article .line{padding:1.1em 1.35em;min-height:6.5em}footer{margin-top:2vh;background:#1b202a;border-radius:16px;padding:1em 1.2em}footer button{white-space:nowrap}#restore{color:#a9c6ff}
-#note{margin:1em 0;font-size:.92em;min-height:1.55em}#park{color:#9fbfff;font-size:.88em}dialog{width:min(490px,88vw);padding:2em;border:1px solid #475165;background:#1c232e;color:white;border-radius:22px}dialog::backdrop{background:#030711bb}dialog p{margin:1.4em 0}dialog button{flex:1}
-@media(max-width:720px){header,.line,footer{flex-wrap:wrap}main{display:flex;flex-direction:column}aside{height:auto;flex-direction:row}aside button{width:215px}figure{height:48vw}nav{gap:2px}nav button{padding:0 .65em}h2{font-size:1.5em}}
-</style>
-<header><div><div class="mark">GARAGE</div><h1>车模库</h1></div><div class="row"><span id="park"></span><button id="refresh">刷新</button><button id="restore" disabled>恢复原厂模型</button></div></header>
-<div class="line"><span id="current">正在检查车机…</span><small id="flag"></small></div>
-<nav><button id="Godot">Godot · 10</button><button id="Unreal">Unreal · 1</button><small>浏览不会切换引擎</small></nav>
-<main><article><figure><img id="hero"><div id="views"></div></figure><div class="line"><div><h2 id="title"></h2><p id="desc"></p></div><button class="primary" id="apply" disabled>应用模型</button></div></article><aside id="list"></aside></main>
-<footer><div><b id="eng">渲染引擎</b><small>切换将重启行车可视化，请保持驻车</small></div><button id="switch" disabled>切换引擎</button></footer><p id="note"></p>
-<dialog id="prompt"><h2 id="heading"></h2><p id="explain"></p><div class="row"><button id="cancel">取消</button><button class="primary" id="ok">确认</button></div></dialog>
-<script src="appstore-bridge.js"></script><script src="catalog.js"></script><script src="garage.js"></script></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>车模库</title>
+<link rel="stylesheet" href="garage.css?v=020">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg class="badge" viewBox="0 0 40 32" aria-hidden="true"><path d="M2 14 20 3l18 11-5 3-13-8-13 8zM3 19l5-3 12 7 12-7 5 3-17 10z"/><path d="m11 16 9-5 9 5-9 5z" opacity=".62"/></svg>
+    <h1>车模库</h1><small>0.2.0</small>
+  </div>
+  <div class="actions">
+    <span id="park" role="status"></span>
+    <button id="refresh" aria-label="刷新车机状态" title="刷新车机状态"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 6M20 4v6h-6"/></svg></button>
+    <button id="restore" disabled>恢复原厂模型</button>
+  </div>
+</header>
+<main>
+  <section class="gallery">
+    <nav aria-label="车模系列">
+      <button id="Godot">Model Y <span></span></button>
+      <button id="Arc">ARC <span></span></button>
+      <button id="Unreal">Unreal <span></span></button>
+    </nav>
+    <aside id="list" aria-label="选择车模"></aside>
+  </section>
+  <article>
+    <figure>
+      <img id="hero" alt="" draggable="false">
+      <span id="series"></span>
+      <button id="preview" hidden><svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>3D 预览</button>
+      <div id="views" aria-label="预览视角"></div>
+    </figure>
+    <div class="summary">
+      <div><h2 id="title"></h2><p id="desc"></p></div>
+      <button class="primary" id="apply" disabled>应用模型</button>
+    </div>
+  </article>
+</main>
+<div class="status" role="status"><b aria-hidden="true">i</b><span id="note">正在读取车机状态…</span></div>
+<footer>
+  <div class="source"><small>当前车模</small><b id="current">检测中</b></div>
+  <div class="source"><small>运行引擎</small><b id="eng">检测中</b></div>
+  <div class="source switchstate"><small>Unreal 开关</small><b id="flag">检测中</b></div>
+  <button id="switch" disabled>切换引擎</button>
+</footer>
+<dialog id="prompt" aria-labelledby="heading"><h2 id="heading"></h2><p id="explain"></p><div class="actions"><button id="cancel" autofocus>取消</button><button class="primary" id="ok">确认</button></div></dialog>
+<dialog id="studio" aria-label="车模动作预览">
+ <button id="exit" aria-label="返回车模库"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>返回</button>
+ <div id="fallback" hidden>当前浏览器无法显示 3D，请返回查看多角度图片。</div>
+</dialog>
+<script src="appstore-bridge.js"></script>
+<script src="catalog.js?v=020"></script>
+<script src="garage.js?v=020"></script>
+</body></html>
