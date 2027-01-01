@@ -1,9 +1,16 @@
 #!/bin/bash
 set -u
+case "${1:-}" in
+ worker) exec 6>&- 7>&- 8>&- ;;
+ transfer) exec 6>&- 7>&- 9>&- ;;
+ *) exec 6>&- 7>&- 8>&- 9>&- ;;
+esac
 export PATH=/usr/local/bin:/usr/bin:/bin:/sbin:/usr/sbin
 umask 022
 app=/opt/games/usr/appstore/webapps/clyde.models
 work=/run/clyde-models
+cache=/opt/games/var/WebApp.clyde.models/models
+tool=./model-merge-@VERSION@
 god=/usr/tesla/UI/assets/ap_visualization.zip
 godlog=/var/log/apviz/current
 ue=/opt/unreal-apviz/UnrealApViz/Content
@@ -110,6 +117,28 @@ engine_change(){
  ready "$target"
 }
 bind(){ mount --bind "$1" "$2" && own "$1" "$2"; }
+ensure_tool(){
+ if [ -x "$tool" ] && [ ! "$app/bin/model-merge" -nt "$tool" ]; then return 0; fi
+ cp "$app/bin/model-merge" "$tool.tmp.$$" && chmod 700 "$tool.tmp.$$" && mv -f "$tool.tmp.$$" "$tool"
+}
+valid_id(){ case "$1" in @COMMANDS@) return 0;; *) return 1;; esac; }
+record_transfer(){
+ printf '%s %s %s\n' "$1" "$2" "$3" >transfer.tmp && mv -f transfer.tmp transfer.state
+}
+transfer_info(){
+ tid=;op=;code=
+ if [ -s transfer.state ]; then read -r tid op code < transfer.state || :; fi
+ valid_id "$tid" || tid=
+ case "$op" in get|remove) ;; *) op=;; esac
+ case "$code" in RUNNING|CANCELLED|NETWORK|UNAVAILABLE|INVALID|STORAGE|SPACE|READY|REMOVED|INTERRUPTED) ;; *) code=;; esac
+}
+transfer_job(){
+ local op=${1%%:*} id=${1#*:} result
+ valid_id "$id" || exit 64
+ case "$op" in get|remove) ;; *) exit 64;; esac
+ result=$("$tool" cache "$op" "$cache" "$id")
+ record_transfer "$id" "$op" "${result:-INTERRUPTED}"
+}
 prepare(){
  local free
  free=$(df -kP "$work" | awk 'END{print $4}')
@@ -121,20 +150,19 @@ prepare(){
    [ "$(ls -A "$dir")" = "$chunk" ] || return 1
    hash "$pak" 60b7c7ef16dd2f4affd0854e73d5de793e7e3de62bf44fc00f843174b1a6fe0e || return 1
    hash "$dir/$chunk" 74df8f498a89a93734706c188be52285d3b7ec36a85d2232aa3389fe807cc5ea || return 1
-   mkdir -p paks && cp "$dir/$chunk" "paks/$chunk" && cp "$app/assets/$patch" "paks/$patch" && cp "$app/assets/RoadsterEgo.pak" roadster.pak || return 1
+   mkdir -p paks && cp "$dir/$chunk" "paks/$chunk" || return 1
+   "$tool" cache stage "$cache" "$1" || fail NEED_DOWNLOAD
    hash "paks/$patch" c99920f69161d9ed36ab81b7e1140da0b173aa689c6370b4342366ea4a31c111 && hash roadster.pak 719e0b6df255de675a522c76215f92534cf438e379a38277319950995e85f2f0 && chmod 644 roadster.pak paks/*.pak;;
   *)
    [ "$old" = Godot ] || return 1
-   local sum profile=arc
-   case "$1" in
-@HASHES@
-    *) return 1;;
-   esac
-   hash "$god" c87b77f94d0cb5871e52e81ac01ff29b68f5fd1f41a77a7e33fe004ced9eabf0 && hash "$app/assets/$1.zip" "$sum" || return 1
-   cp "$app/bin/model-merge" merge && chmod 700 merge || return 1
+   local profile=arc rc
+   valid_id "$1" && hash "$god" c87b77f94d0cb5871e52e81ac01ff29b68f5fd1f41a77a7e33fe004ced9eabf0 || return 1
+   "$tool" cache stage "$cache" "$1" || fail NEED_DOWNLOAD
    rm -f selected.zip
    if is_y "$1"; then profile="$1"; fi
-   ./merge "$god" "$app/assets/$1.zip" selected.zip "$profile" && chmod 644 selected.zip;;
+   "$tool" "$god" addon.zip selected.zip "$profile"; rc=$?
+   rm -f addon.zip
+   [ "$rc" = 0 ] && chmod 644 selected.zip;;
  esac
 }
 verify_body(){
@@ -192,6 +220,7 @@ job(){
     local offset=0 logid="" fallback=ROLLBACK
     echo "prepare profile=$cmd engine=$old" >&2
     say BUILDING
+    ensure_tool || fail RESOURCE
     prepare "$cmd" || fail RESOURCE
     [ "$(detect)" = factory ] && [ "$(engine)" = "$old" ] && park || fail PARK
     say APPLYING
@@ -218,21 +247,53 @@ if [ "${1:-}" = worker ] && [ "$#" = 2 ] && [ /proc/self/fd/9 -ef "$work/lock" ]
  job "$2"
  exit $?
 fi
-exec 9>lock
+if [ "${1:-}" = transfer ] && [ "$#" = 2 ] && [ /proc/self/fd/8 -ef "$work/transfer.lock" ]; then
+ flock -n 8 || exit 1
+ transfer_job "$2"
+ exit $?
+fi
+exec 9>lock 8>transfer.lock
 cmd=${1:-status}
 case "$cmd" in
  status)
    busy=false; if flock -n 9; then flock -u 9; else busy=true; fi
+   active=false; if ! flock -n 8; then active=true; fi
+   transfer_info
+   if [ "$active" = false ]; then
+      if [ "$code" = RUNNING ]; then code=INTERRUPTED; fi
+      flock -u 8
+   fi
+   if ! ensure_tool || ! files=$("$tool" cache status "$cache" "$tid"); then
+      files='{"cached":[],"broken":[],"received":0,"error":"STORAGE"}'
+   fi
    ps=$(park_state);p=false;[ "$ps" = explicit ] && p=true
    blocked=false;gemini && blocked=true
    cfg=$(dv "$flag"); case "$cfg" in true|false) ;; *) cfg=null;; esac
    compatible=false;stock && compatible=true
-   printf '{"parking":"%s","blocked":%s,"engine":"%s","flag":%s,"model":"%s","park":%s,"busy":%s,"compatible":%s,"msg":"%s"}\n' "$ps" "$blocked" "$(engine)" "$cfg" "$(detect)" "$p" "$busy" "$compatible" "$(cat msg 2>/dev/null)";;
+   printf '{"parking":"%s","blocked":%s,"engine":"%s","flag":%s,"model":"%s","park":%s,"busy":%s,"compatible":%s,"msg":"%s","files":%s,"transfer":{"active":%s,"id":"%s","op":"%s","code":"%s"}}\n' "$ps" "$blocked" "$(engine)" "$cfg" "$(detect)" "$p" "$busy" "$compatible" "$(cat msg 2>/dev/null)" "$files" "$active" "$tid" "$op" "$code";;
+ get:*|remove:*)
+   id=${cmd#*:}; valid_id "$id" || exit 64
+   flock -n 9 && flock -n 8 || { echo '{"error":"BUSY"}';exit 0; }
+   park || { echo '{"error":"PARK"}'; exit 0; }
+   case "$(detect)" in "$id"|partial|foreign) echo '{"error":"IN_USE"}';exit 0;; esac
+   if [ "$(cat msg 2>/dev/null)" = CHECK ]; then echo '{"error":"CHECK"}';exit 0; fi
+   ensure_tool && rm -f transfer.cancel && record_transfer "$id" "${cmd%%:*}" RUNNING || { echo '{"error":"STORAGE"}';exit 0; }
+   setsid /bin/bash "$app/backend/helper.sh" transfer "$cmd" </dev/null >transfer.log 2>&1 6>&- 7>&- 8>&8 9>&- &
+   echo '{"queued":true}';;
+ cancel:*)
+   id=${cmd#*:}; valid_id "$id" || exit 64
+   flock -n 9 || { echo '{"error":"BUSY"}'; exit 0; }
+   if flock -n 8; then echo '{"error":"FINISHED"}'; exit 0; fi
+   transfer_info
+   if [ "$tid" = "$id" ] && [ "$op" = get ] && [ "$code" = RUNNING ] && : >transfer.cancel; then
+     echo '{"queued":true}'
+   else echo '{"error":"FINISHED"}'; fi;;
  rescue|restore|Godot|Unreal|@COMMANDS@)
    flock -n 9 || { echo '{"error":"BUSY"}';exit 0; }
+   case "$cmd" in restore|rescue) ;; *) flock -n 8 || { echo '{"error":"BUSY"}';exit 0; };; esac
    say WAIT
    setsid /bin/bash "$app/backend/helper.sh" worker "$cmd" </dev/null >job.log 2>&1 6>&- 7>&- 8>&- 9>&9 &
    echo '{"queued":true}';;
- worker) exit 64;;
+ worker|transfer) exit 64;;
  *) exit 64;;
 esac

@@ -2,13 +2,19 @@ from pathlib import Path
 import json,struct,zlib,math,hashlib,re
 import custom_models
 a=Path('clyde.models')
-models=custom_models.update()
+models=json.loads((a/'assets/catalog.json').read_bytes())
 ids=[m['id'] for m in models]
-assert all(re.fullmatch('[a-z][a-z0-9]{1,16}',v) for v in ids)
+assert len(set(ids))==len(ids) and all(re.fullmatch('[a-z][a-z0-9]{1,16}',v) for v in ids)
+assert not any(f.suffix.lower() in ('.pak','.zip','.mesh','.scn','.gd') for f in a.rglob('*'))
 for m in models:
- if 'hash' in m:
-  assert hashlib.sha256((a/'assets'/(m['id']+'.zip')).read_bytes()).hexdigest()==m['hash']
-s=Path('helper.in').read_text('utf8').replace('@HASHES@','\n'.join('    '+m['id']+') sum='+m['hash']+';;' for m in models if 'hash' in m))
+ assert re.fullmatch('[0-9a-f]{64}',m['hash'])
+ p=custom_models.packs/(m['id']+'.zip')
+ if p.exists():
+  assert p.stat().st_size==m['size'] and hashlib.sha256(p.read_bytes()).hexdigest()==m['hash'],p
+custom_models.write_catalog(models)
+version=json.loads((a/'tpkg.json').read_bytes())['version']
+assert re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+',version)
+s=Path('helper.in').read_text('utf8').replace('@VERSION@',version)
 s=s.replace('@COMMANDS@','|'.join(ids)).replace('@Y_MODELS@','|'.join(custom_models.addons))
 assert not re.search(r'@[A-Z_]+@',s)
 (a/'backend/helper.sh').write_bytes(s.encode())

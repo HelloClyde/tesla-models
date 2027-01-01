@@ -1,5 +1,7 @@
 from pathlib import Path
 import hashlib,tarfile,zipfile,io,json,shutil
+import custom_models
+custom_models.packs.mkdir(exist_ok=True,parents=True)
 a=Path('clyde.models')
 for sub in ['http','backend','assets','bin']:(a/sub).mkdir(parents=True,exist_ok=True)
 def write(name,v):(a/name).write_bytes((json.dumps(v,ensure_ascii=False,indent=2)+'\n').encode())
@@ -16,7 +18,7 @@ for n in t.getnames():
  z=zipfile.ZipFile(io.BytesIO(b))
  assert len(z.namelist())==len(m['files']) and all(sha(z.read(f['path']))==f['sha256'] for f in m['files'])
  assert m['requires']['base_sha256']==['c87b77f94d0cb5871e52e81ac01ff29b68f5fd1f41a77a7e33fe004ced9eabf0']
- (a/'assets'/(key+'.zip')).write_bytes(b)
+ (custom_models.packs/(key+'.zip')).write_bytes(b)
  images=[]
  for i,item in enumerate(m['preview']['spin']):
   dest=key+str(i)+'.jpg'
@@ -27,5 +29,4 @@ models.sort(key=lambda v:('arcyv12 arcys1 arcyrs4 arcygt8 arcyn7 arcyr9 arcyc8 a
 models.insert(0,dict(id='roadster',name='Roadster',desc='2020 · 电动跑车',images=['roadster.png'],engine='Unreal'))
 (a/'http/catalog.js').write_bytes(('const catalog='+json.dumps(models,ensure_ascii=False)).encode())
 write('assets/catalog.json',models)
-import custom_models
 custom_models.update()

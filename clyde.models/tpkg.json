@@ -3,24 +3,26 @@
   "app_id": "clyde.models",
   "name": "车模库",
   "launcher_title_ascii": "Garage",
-  "summary": "预览苏-27、堡垒坦克和三套 Model Y 改装，管理 Godot 与 Unreal 车模。",
+  "summary": "离线预览 16 款车模，按需下载、校验和管理 Godot 与 Unreal 模型。",
   "category": "tools",
   "type": "webapp",
   "surfaces": [
     "dock"
   ],
-  "version": "0.2.1",
+  "version": "0.3.0",
   "glyph": "MG",
   "color": "linear-gradient(180deg,#3986fa,#194fc8)",
   "permission_level": "L4",
   "permissions": [
     "host.root_exec",
-    "vehicle.dv_read"
+    "vehicle.dv_read",
+    "net.internet",
+    "fs.persistent_rw"
   ],
   "runtime": {
     "allow_in_drive": false,
-    "network_mode": "offline",
-    "allowed_domains": [],
+    "network_mode": "internet",
+    "allowed_domains": ["raw.githubusercontent.com"],
     "cgroup_memory_mb": 384
   },
   "compatibility": {
@@ -38,5 +40,5 @@
       "portrait"
     ]
   },
-  "changelog": "修复系统主界面苏-27 整机泛白、偏小的问题。飞机和堡垒坦克按原车长度等比缩放，五款新增模型的自制部件使用独立明暗处理。应用内预览不变。若旧模型还在显示，请在 P 挡恢复原厂后重新应用。已用车机环境资源在本地复测，待实车确认。"
+  "changelog": "软件与模型分开下载。安装后可离线浏览图片和 3D 预览，选中车模后单独下载，校验通过后可离线应用或删除。下载不会切换引擎或应用车模。旧版用户建议先恢复原厂，更新后首次使用需单独下载所选模型。"
 }

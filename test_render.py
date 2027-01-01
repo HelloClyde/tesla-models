@@ -7,7 +7,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 base = Path(__file__).resolve().parent
-app = Path(os.environ.get("APP_PATH", base / "clyde.models"))
+packs = Path(os.environ.get("PACK_DIR", base / "packs/v1"))
 godot = shutil.which(sys.argv[1] if len(sys.argv)>1 else "godot3")
 if not godot:
     raise SystemExit("Usage: python3 test_render.py /path/to/godot3 [GLES2|GLES3]")
@@ -16,7 +16,7 @@ assert driver in ("GLES2","GLES3")
 with TemporaryDirectory() as work:
     root=Path(work)
     for ident in ["su27","bastion","gt","touring","trail"]:
-        shutil.copyfile(app/"assets"/(ident+".zip"),root/(ident+".zip"))
+        shutil.copyfile(packs/(ident+".zip"),root/(ident+".zip"))
     shutil.copyfile(base/"models-src/test_render.gd",root/"test.gd")
     (root/"project.godot").write_text(
         'config_version=4\n[application]\nconfig/name="Finish regression"\n'

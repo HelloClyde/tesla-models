@@ -1,6 +1,16 @@
-# 车模库 0.2.1
+# 车模库 0.3.0
 
-适用于 INFOZ Model Y 2026.26.200.11 的 PlaidBox L4 实验应用。应用离线运行。安装、打开图库、查看图片及 3D 预览都不会切换引擎或应用车模。实车反馈已确认 0.2.1 的苏-27 在系统主界面显示正常，颜色和尺寸问题已修复。其他模型和动态联动仍待实车确认。
+适用于 INFOZ Model Y 2026.26.200.11 的 PlaidBox L4 实验应用。[软件下载](https://raw.githubusercontent.com/HelloClyde/plaidbox-apps/main/pkgs/clyde.models-0.3.0.tpkg.tar.gz) · [独立模型包](https://github.com/HelloClyde/plaidbox-apps/tree/main/models/clyde.models) · [PlaidBox 应用源](https://raw.githubusercontent.com/HelloClyde/plaidbox-apps/main/index.json)
+
+## 软件和模型分开下载
+
+安装包提供车模管理、46 张本地图片和两款互动预览。打开、浏览、预览均无需联网。16 款实车模型分开下载。只有点击「下载模型」时才会联网，完成后由你单独确认「应用模型」。下载、取消或删除均不会切换引擎或重载画面。
+
+单款下载大小可在车模名称旁查看。苏-27 约 7.0 MB，堡垒 317 约 5.3 MB，Roadster 的两个 PAK 合为一份约 10.4 MB 的下载。全部 16 款合计约 28.9 MB。模型内容与 0.2.1 相同，实车反馈已确认 0.2.1 的苏-27 在系统主界面显示正常。新版下载流程已在本地测试，待实车确认。
+
+下载器只接受签名应用中登记的模型 ID，通过 HTTPS 访问应用源的固定路径。文件长度和 SHA-256 验证通过后才会替换本地副本。应用前再次核对实际读取的内容。应用更新后，持久化目录里校验通过的模型可以继续离线使用。模型清单和哈希随签名软件更新，软件升级不会批量下载模型。
+
+缓存位于 /opt/games/var/WebApp.clyde.models/models/。已下载的车模在缩略图上标有勾。选中后可点垃圾桶按钮单独删除，保留图库和预览。使用中的模型须先恢复原厂。下载失败可重试，详情见 /run/clyde-models/transfer.log。
 
 ## 0.2.1 更新
 
@@ -10,9 +20,9 @@
 
 ## 使用
 
-1. 在 PlaidBox 刷新 HelloClyde Apps，选择「车模库」0.2.1。已有旧版临时模型时先恢复原厂。若旧版无法恢复，可先升级同一应用，再用「恢复原厂模型」。不要在挂载未解除时卸载。
+1. 在 PlaidBox 刷新 HelloClyde Apps，选择「车模库」0.3.0。已有旧版临时模型时先恢复原厂。若旧版无法恢复，可先升级同一应用，再用「恢复原厂模型」。不要在挂载未解除时卸载。旧版内置文件不会自动加入新缓存，首次使用只下载所选款式。
 2. 挂 P 挡，确认底部显示的实际运行引擎。在「Model Y」中选款。苏-27、堡垒可点「3D 预览」手动开舱、开灯、刹车或播放演示。预览为本地模拟动画。无法使用 WebGL 时可查看三个角度的图片。
-3. 五款新模型使用 Godot。若当前为 Unreal，请单独切回 Godot 并检查原厂画面。引擎设置可能跨重启保留。仅切换图库不改变运行引擎。
+3. 点「下载模型」并等待出现「已下载」。五款 Model Y 模型使用 Godot。若当前为 Unreal，请单独切回 Godot 并检查原厂画面。引擎设置可能跨重启保留。仅切换图库不改变运行引擎。
 4. 选择「应用模型」再确认。服务可能短暂中断。保持驻车，确认车模、车轮或履带、门盖、灯光、周围目标和其他显示正常。新模型需在本次启动日志中确认加载，缺少确认则自动尝试恢复。日志不能替代目视检查。
 5. 更换车模或引擎前点「恢复原厂模型」。这会移除本应用的临时资源，保留当前引擎。卸载前还应切回原先引擎。遇到异常请保持驻车，确认恢复成功后再使用车辆。恢复失败时查看 /run/clyde-models/job.log 和 /run/clyde-models/msg。
 
@@ -32,20 +42,26 @@
 
 ## 构建及测试
 
-仓库含已生成的资源和离线预览页，无需原厂文件即可打包。请在 Linux x86_64 使用 Python 3、Go 1.24.6。SDK 和签名密钥保存在仓库外。
+从当前源码构建软件无需下载任何模型，也无需原厂文件。只取最新版可用 git clone --depth 1。请在 Linux x86_64 使用 Python 3、Go 1.24.6。SDK 和签名密钥保存在仓库外。
 
 ```sh
 bash build.sh
-go test merge.go merge_test.go
-python3 test.py
-python3 test_render.py /path/to/godot3 GLES2
+go test merge.go download.go merge_test.go download_test.go
 python3 "$PLAIDBOX_SDK/sdk.py" pack clyde.models -o dist --sign-key "$PLAIDBOX_KEY"
 ```
 
-在已配置 Edge 和 playwright-core 的 Windows 开发环境运行 `node test.cjs`。模拟测试覆盖兼容性、确认框、应用与恢复、引擎切换、回退、旧日志和异常包。未提供本地原车场景时，模拟脚本验证新车模对不匹配原厂资源的拒绝逻辑。另有本地测试使用两份原车场景和模拟车辆接口，在 Godot 3.2 和 3.6.1 中检查新模型的加载与联动。原车场景与私人数据不随新模型发布。
+需要完整测试时，在构建后单独运行以下命令。第一条使用同一下载器从公开源验证 16 款模型，将通过校验的文件留在 `packs/v1`。已有本地模型时可跳过。测试只使用临时目录和模拟接口。
+
+```sh
+python3 test_downloads.py --save
+python3 test.py
+python3 test_render.py /path/to/godot3 GLES2
+```
+
+在已配置 Edge 和 playwright-core 的 Windows 开发环境运行 `node test.cjs`。模拟测试覆盖兼容性、下载、取消、校验、删除、应用与恢复、引擎切换、回退、旧日志和异常包。未提供本地原车场景时，模拟脚本验证新车模对不匹配原厂资源的拒绝逻辑。另有本地测试使用两份原车场景和模拟车辆接口，在 Godot 3.2 和 3.6.1 中检查新模型的加载与联动。原车场景与私人数据不随新模型发布。
 
 `test_render.py` 使用有图形渲染能力的 Godot 3 桌面程序，直接加载包内资源，在无外部光照和高亮环境下检查颜色、编号、尺寸、接地点和改装材质。无需原车数据。切换到 GLES3 可复测另一条渲染路径。
 
-仓库中的 ZIP 已含编好的材质。仅从原始制作工程重新导入时，在工作室目录中用 Godot 3.6.1 的 GLES3 模式依次运行 `models-src/optimize.gd` 和 `models-src/finish.gd`，再回到仓库运行 `python3 custom_models.py --import` 和 `bash build.sh`。顶点测量在导出阶段完成，车机只读原车包围盒和预存尺寸。
+独立 ZIP 已含编好的材质。仅从原始制作工程重新导入时，在工作室目录中用 Godot 3.6.1 的 GLES3 模式依次运行 `models-src/optimize.gd` 和 `models-src/finish.gd`，再回到仓库运行 `python3 custom_models.py --import` 和 `bash build.sh`。顶点测量在导出阶段完成，车机只读原车包围盒和预存尺寸。
 
-`generate.py` 同步模型脚本、白名单和哈希。`prepare.py` 仅用于重建 ARC 素材，需要原始 arc.tgz。资源来源包括 [ARC10](https://github.com/981773252/tesla-usb-root-mark-panel/releases/tag/v1.0.9) 和 [Roadster Mod](https://github.com/bzmaii/roadster-mod)。离线预览使用 Three.js，许可见 clyde.models/http/THREE-LICENSE.txt。项目与 Tesla 无隶属关系。
+`custom_models.py` 负责生成独立模型包和清单。`generate.py` 根据固定清单生成网页数据和后台命令白名单。修改模型时发布到新的版本路径，同步更新下载地址和签名清单，保留旧版文件供旧客户端使用。`prepare.py` 仅用于重建 ARC 素材，需要原始 arc.tgz。资源来源包括 [ARC10](https://github.com/981773252/tesla-usb-root-mark-panel/releases/tag/v1.0.9) 和 [Roadster Mod](https://github.com/bzmaii/roadster-mod)。离线预览使用 Three.js，许可见 clyde.models/http/THREE-LICENSE.txt。项目与 Tesla 无隶属关系。

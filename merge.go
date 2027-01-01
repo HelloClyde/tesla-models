@@ -197,6 +197,9 @@ func build(base, overlay, out, id string) error {
 	return nil
 }
 func main() {
+	if len(os.Args) >= 2 && os.Args[1] == "cache" {
+		os.Exit(cacheCommand(os.Args[2:]))
+	}
 	if len(os.Args) != 4 && len(os.Args) != 5 {
 		os.Exit(2)
 	}

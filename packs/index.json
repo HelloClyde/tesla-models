@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "su27",
+      "name": "苏-27 侧卫",
+      "engine": "Godot",
+      "size": 7000316,
+      "sha256": "04a16bf8e5af2a3d0bea7b99b324afa2cefe6f6b29efda2a2920062fadce62fc",
+      "url": "https://raw.githubusercontent.com/HelloClyde/plaidbox-apps/main/models/clyde.models/v1/su27.zip"
+    },
+    {
+      "id": "bastion",
+      "name": "堡垒 317",
+      "engine": "Godot",
+      "size": 5283390,
+      "sha256": "7532295774e97f7dd2f2c2e5ed29d24fac53b794860260aa2b74ddfca091b0b4",
+      "url": "https://raw.githubusercontent.com/HelloClyde/plaidbox-apps/main/models/clyde.models/v1/bastion.zip"
+    },
+    {
+      "id": "gt",
+      "name": "赤焰 GT",
+      "engine": "Godot",
+      "size": 129862,
+      "sha256": "bfe6c255c68e62648b146a330fb7d672d24602fb9681781dcbd5712590db65de",
+      "url": "https://raw.githubusercontent.com/HelloClyde/plaidbox-apps/main/models/clyde.models/v1/gt.zip"
+    },
+    {
+      "id": "touring",
+      "name": "冰川 Touring",
+      "engine": "Godot",
+      "size": 58078,
+      "sha256": "82f52306fb9998024b8bced6f671526cf5e296ec566778e885be114ea0b635c3",
+      "url": "https://raw.githubusercontent.com/HelloClyde/plaidbox-apps/main/models/clyde.models/v1/touring.zip"
+    },
+    {
+      "id": "trail",
+      "name": "荒野 Trail",
+      "engine": "Godot",
+      "size": 213539,
+      "sha256": "42e39ad3ed7c33ab3086f5d79d83b6c0aca0ea7060b923247fb41b86e4282038",
+      "url": "https://raw.githubusercontent.com/HelloClyde/plaidbox-apps/main/models/clyde.models/v1/trail.zip"
+    },
+    {
+      "id": "roadster",
+      "name": "Roadster",
+      "engine": "Unreal",
+      "size": 10437264,
+      "sha256": "2d7f1063b74a6910098f16126f10ff89be1fdc4268e6b34af6a62e2dce03d1c0",
+      "url": "https://raw.githubusercontent.com/HelloClyde/plaidbox-apps/main/models/clyde.models/v1/roadster.zip"
+    },
+    {
+      "id": "arcyv12",
+      "name": "熔岩 V12",
+      "engine": "Godot",
+      "size": 1012743,
+      "sha256": "d00aa713d50ab099cff7868289ee2f88e2511f87a7841f9841c2c0158bcfcefd",
+      "url": "https://raw.githubusercontent.com/HelloClyde/plaidbox-apps/main/models/clyde.models/v1/arcyv12.zip"
+    },
+    {
+      "id": "arcys1",
+      "name": "金锋 GP",
+      "engine": "Godot",
+      "size": 506036,
+      "sha256": "3ae9385577ae6332d1eb7391ec731abaa87431f558bc532b9a6ce4226e9bc8cf",
+      "url": "https://raw.githubusercontent.com/HelloClyde/plaidbox-apps/main/models/clyde.models/v1/arcys1.zip"
+    },
+    {
+      "id": "arcyrs4",
+      "name": "极光 LM",
+      "engine": "Godot",
+      "size": 759679,
+      "sha256": "7e5efabad79fd819831648e43e1efb4d39f488d245e04395ab54a62b2f6791c9",
+      "url": "https://raw.githubusercontent.com/HelloClyde/plaidbox-apps/main/models/clyde.models/v1/arcyrs4.zip"
+    },
+    {
+      "id": "arcygt8",
+      "name": "海魂 GT",
+      "engine": "Godot",
+      "size": 1090944,
+      "sha256": "baf0286f4b3e6609481b12aa80d8aeab7355166f99dbcbc24c6ecacfa357f674",
+      "url": "https://raw.githubusercontent.com/HelloClyde/plaidbox-apps/main/models/clyde.models/v1/arcygt8.zip"
+    },
+    {
+      "id": "arcyn7",
+      "name": "沙暴 MX",
+      "engine": "Godot",
+      "size": 437071,
+      "sha256": "7841cf6dbbea2a5b94d61bbf546e65d9cd99e6f988a3e584707b0ebd98f15dbc",
+      "url": "https://raw.githubusercontent.com/HelloClyde/plaidbox-apps/main/models/clyde.models/v1/arcyn7.zip"
+    },
+    {
+      "id": "arcyr9",
+      "name": "赤鲨 R9",
+      "engine": "Godot",
+      "size": 510322,
+      "sha256": "d29a1411859377458d6a21cca828f6dba09f70bf6778d0145862c5f492287fb3",
+      "url": "https://raw.githubusercontent.com/HelloClyde/plaidbox-apps/main/models/clyde.models/v1/arcyr9.zip"
+    },
+    {
+      "id": "arcyc8",
+      "name": "黑爵 C8",
+      "engine": "Godot",
+      "size": 487179,
+      "sha256": "56ebbe3ba0995cb9c4a808453365e0c2cbf11fb33b1602edfe927627a0a200ee",
+      "url": "https://raw.githubusercontent.com/HelloClyde/plaidbox-apps/main/models/clyde.models/v1/arcyc8.zip"
+    },
+    {
+      "id": "arcyfx2",
+      "name": "海鹞 FX",
+      "engine": "Godot",
+      "size": 388206,
+      "sha256": "f25a03aa6dfccb4641dd88b131b5d319a2f8838c972f18b1014b9d02af57b11b",
+      "url": "https://raw.githubusercontent.com/HelloClyde/plaidbox-apps/main/models/clyde.models/v1/arcyfx2.zip"
+    },
+    {
+      "id": "arcynx9",
+      "name": "玄翼 NX",
+      "engine": "Godot",
+      "size": 128306,
+      "sha256": "b6387e593e1b97fda95701de512d3d2efc9f2ed4f5d493659cddf684fd548204",
+      "url": "https://raw.githubusercontent.com/HelloClyde/plaidbox-apps/main/models/clyde.models/v1/arcynx9.zip"
+    },
+    {
+      "id": "arcydx6",
+      "name": "银隼 P4",
+      "engine": "Godot",
+      "size": 458615,
+      "sha256": "de44004b2a60b7fec21c073d245f1152a882771bf941d1ab312fda5321b4a4b6",
+      "url": "https://raw.githubusercontent.com/HelloClyde/plaidbox-apps/main/models/clyde.models/v1/arcydx6.zip"
+    }
+  ]
+}

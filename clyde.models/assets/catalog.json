@@ -17,7 +17,8 @@
     "family": "y",
     "preview3d": true,
     "appearance": "fixed",
-    "hash": "04a16bf8e5af2a3d0bea7b99b324afa2cefe6f6b29efda2a2920062fadce62fc"
+    "hash": "04a16bf8e5af2a3d0bea7b99b324afa2cefe6f6b29efda2a2920062fadce62fc",
+    "size": 7000316
   },
   {
     "id": "bastion",
@@ -37,7 +38,8 @@
     "family": "y",
     "preview3d": true,
     "appearance": "fixed",
-    "hash": "7532295774e97f7dd2f2c2e5ed29d24fac53b794860260aa2b74ddfca091b0b4"
+    "hash": "7532295774e97f7dd2f2c2e5ed29d24fac53b794860260aa2b74ddfca091b0b4",
+    "size": 5283390
   },
   {
     "id": "gt",
@@ -57,7 +59,8 @@
     "family": "y",
     "preview3d": false,
     "appearance": "factory",
-    "hash": "bfe6c255c68e62648b146a330fb7d672d24602fb9681781dcbd5712590db65de"
+    "hash": "bfe6c255c68e62648b146a330fb7d672d24602fb9681781dcbd5712590db65de",
+    "size": 129862
   },
   {
     "id": "touring",
@@ -77,7 +80,8 @@
     "family": "y",
     "preview3d": false,
     "appearance": "factory",
-    "hash": "82f52306fb9998024b8bced6f671526cf5e296ec566778e885be114ea0b635c3"
+    "hash": "82f52306fb9998024b8bced6f671526cf5e296ec566778e885be114ea0b635c3",
+    "size": 58078
   },
   {
     "id": "trail",
@@ -97,7 +101,8 @@
     "family": "y",
     "preview3d": false,
     "appearance": "factory",
-    "hash": "42e39ad3ed7c33ab3086f5d79d83b6c0aca0ea7060b923247fb41b86e4282038"
+    "hash": "42e39ad3ed7c33ab3086f5d79d83b6c0aca0ea7060b923247fb41b86e4282038",
+    "size": 213539
   },
   {
     "id": "roadster",
@@ -106,7 +111,9 @@
     "images": [
       "roadster.png"
     ],
-    "engine": "Unreal"
+    "engine": "Unreal",
+    "hash": "2d7f1063b74a6910098f16126f10ff89be1fdc4268e6b34af6a62e2dce03d1c0",
+    "size": 10437264
   },
   {
     "id": "arcyv12",
@@ -118,7 +125,8 @@
       "arcyv122.jpg"
     ],
     "engine": "Godot",
-    "hash": "d00aa713d50ab099cff7868289ee2f88e2511f87a7841f9841c2c0158bcfcefd"
+    "hash": "d00aa713d50ab099cff7868289ee2f88e2511f87a7841f9841c2c0158bcfcefd",
+    "size": 1012743
   },
   {
     "id": "arcys1",
@@ -130,7 +138,8 @@
       "arcys12.jpg"
     ],
     "engine": "Godot",
-    "hash": "3ae9385577ae6332d1eb7391ec731abaa87431f558bc532b9a6ce4226e9bc8cf"
+    "hash": "3ae9385577ae6332d1eb7391ec731abaa87431f558bc532b9a6ce4226e9bc8cf",
+    "size": 506036
   },
   {
     "id": "arcyrs4",
@@ -142,7 +151,8 @@
       "arcyrs42.jpg"
     ],
     "engine": "Godot",
-    "hash": "7e5efabad79fd819831648e43e1efb4d39f488d245e04395ab54a62b2f6791c9"
+    "hash": "7e5efabad79fd819831648e43e1efb4d39f488d245e04395ab54a62b2f6791c9",
+    "size": 759679
   },
   {
     "id": "arcygt8",
@@ -154,7 +164,8 @@
       "arcygt82.jpg"
     ],
     "engine": "Godot",
-    "hash": "baf0286f4b3e6609481b12aa80d8aeab7355166f99dbcbc24c6ecacfa357f674"
+    "hash": "baf0286f4b3e6609481b12aa80d8aeab7355166f99dbcbc24c6ecacfa357f674",
+    "size": 1090944
   },
   {
     "id": "arcyn7",
@@ -166,7 +177,8 @@
       "arcyn72.jpg"
     ],
     "engine": "Godot",
-    "hash": "7841cf6dbbea2a5b94d61bbf546e65d9cd99e6f988a3e584707b0ebd98f15dbc"
+    "hash": "7841cf6dbbea2a5b94d61bbf546e65d9cd99e6f988a3e584707b0ebd98f15dbc",
+    "size": 437071
   },
   {
     "id": "arcyr9",
@@ -178,7 +190,8 @@
       "arcyr92.jpg"
     ],
     "engine": "Godot",
-    "hash": "d29a1411859377458d6a21cca828f6dba09f70bf6778d0145862c5f492287fb3"
+    "hash": "d29a1411859377458d6a21cca828f6dba09f70bf6778d0145862c5f492287fb3",
+    "size": 510322
   },
   {
     "id": "arcyc8",
@@ -190,7 +203,8 @@
       "arcyc82.jpg"
     ],
     "engine": "Godot",
-    "hash": "56ebbe3ba0995cb9c4a808453365e0c2cbf11fb33b1602edfe927627a0a200ee"
+    "hash": "56ebbe3ba0995cb9c4a808453365e0c2cbf11fb33b1602edfe927627a0a200ee",
+    "size": 487179
   },
   {
     "id": "arcyfx2",
@@ -202,7 +216,8 @@
       "arcyfx22.jpg"
     ],
     "engine": "Godot",
-    "hash": "f25a03aa6dfccb4641dd88b131b5d319a2f8838c972f18b1014b9d02af57b11b"
+    "hash": "f25a03aa6dfccb4641dd88b131b5d319a2f8838c972f18b1014b9d02af57b11b",
+    "size": 388206
   },
   {
     "id": "arcynx9",
@@ -214,7 +229,8 @@
       "arcynx92.jpg"
     ],
     "engine": "Godot",
-    "hash": "b6387e593e1b97fda95701de512d3d2efc9f2ed4f5d493659cddf684fd548204"
+    "hash": "b6387e593e1b97fda95701de512d3d2efc9f2ed4f5d493659cddf684fd548204",
+    "size": 128306
   },
   {
     "id": "arcydx6",
@@ -226,6 +242,7 @@
       "arcydx62.jpg"
     ],
     "engine": "Godot",
-    "hash": "de44004b2a60b7fec21c073d245f1152a882771bf941d1ab312fda5321b4a4b6"
+    "hash": "de44004b2a60b7fec21c073d245f1152a882771bf941d1ab312fda5321b4a4b6",
+    "size": 458615
   }
 ]
